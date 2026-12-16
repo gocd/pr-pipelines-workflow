@@ -60,29 +60,6 @@ GoCD.script {
         }
       }
 
-      pipeline("plugins-${b.name}") {
-        group = groupName(b.name)
-        template = 'plugins-gradle'
-
-        materials {
-          add(branchMaterial.dup({
-            destination = 'gocd'
-          }))
-
-          git('go-plugins') {
-            url = 'https://git.gocd.io/git/gocd/go-plugins'
-            shallowClone = true
-            destination = 'go-plugins'
-            blacklist = ['**/*']
-          }
-
-          dependency('linux') {
-            pipeline = "build-linux-${b.name}"
-            stage = 'build-server'
-          }
-        }
-      }
-
       pipeline("installers-${b.name}") {
         group = groupName(b.name)
         template = 'installers-gradle'
@@ -90,12 +67,11 @@ GoCD.script {
         materials {
           add(branchMaterial)
 
-          dependency('go-plugins') {
-            pipeline = "plugins-${b.name}"
-            stage = 'build'
+          dependency('build-linux') {
+            pipeline = "build-linux-${b.name}"
+            stage = 'build-server'
           }
         }
-        params = ['plugins-pipeline-name': String.format("plugins-%s", b.name)]
       }
 
       pipeline("smoke-${b.name}") {
@@ -130,7 +106,6 @@ GoCD.script {
         ]
         params = [
           'installers-pipeline-name': String.format("installers-%s", b.name),
-          'plugins-pipeline-name'   : String.format("plugins-%s/installers-%s", b.name, b.name),
         ]
       }
 
@@ -158,7 +133,6 @@ GoCD.script {
         ]
         params = [
           'installers-pipeline-name': String.format("installers-%s/smoke-%s", b.name, b.name),
-          'plugins-pipeline-name'   : String.format("plugins-%s/installers-%s/smoke-%s", b.name, b.name, b.name),
           'smoke-pipeline-name'     : String.format("smoke-%s", b.name),
           spa_tags                  : 'spa,!agentspage',
           regression_tags           : '!wip,!smoke,!api,!agent_manual_registration,!bundled-auth-plugins,!run-on-docker,!spa,!smoke,!elastic_agent_profile,!maintenance_mode,!tfs,!analytics,!vsm_analytics,!create pipeline',

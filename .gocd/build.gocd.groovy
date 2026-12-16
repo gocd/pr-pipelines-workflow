@@ -16,7 +16,6 @@
 
 
 import cd.go.contrib.plugins.configrepo.groovy.dsl.BranchContext
-import cd.go.contrib.plugins.configrepo.groovy.dsl.GitMaterial
 import cd.go.contrib.plugins.configrepo.groovy.dsl.GoCD
 import groovy.json.JsonSlurper
 
@@ -82,30 +81,6 @@ GoCD.script {
           }
         }
 
-        pipeline("plugins-${ctx.branchSanitized}") {
-          group = groupName(ctx)
-          template = 'plugins-gradle'
-
-          materials {
-            add((ctx.repo as GitMaterial).dup({
-              name = "gocd_${ctx.branchSanitized}"
-              destination = 'gocd'
-            }))
-
-            git('go-plugins') {
-              url = 'https://git.gocd.io/git/gocd/go-plugins'
-              shallowClone = true
-              destination = 'go-plugins'
-              blacklist = ['**/*']
-            }
-
-            dependency('linux') {
-              pipeline = "build-linux-${ctx.branchSanitized}"
-              stage = 'build-server'
-            }
-          }
-        }
-
         pipeline("installers-${ctx.branchSanitized}") {
           group = groupName(ctx)
           template = 'installers-gradle'
@@ -113,12 +88,11 @@ GoCD.script {
           materials {
             add(ctx.repo)
 
-            dependency('go-plugins') {
-              pipeline = "plugins-${ctx.branchSanitized}"
-              stage = 'build'
+            dependency('build-linux') {
+              pipeline = "build-linux-${ctx.branchSanitized}"
+              stage = 'build-server'
             }
           }
-          params = ['plugins-pipeline-name': String.format("plugins-%s", ctx.branchSanitized)]
         }
 
         pipeline("smoke-${ctx.branchSanitized}") {
@@ -160,7 +134,6 @@ GoCD.script {
           ]
           params = [
             'installers-pipeline-name': String.format("installers-%s", ctx.branchSanitized),
-            'plugins-pipeline-name'   : String.format("plugins-%s/installers-%s", ctx.branchSanitized, ctx.branchSanitized),
           ]
         }
 
@@ -188,7 +161,6 @@ GoCD.script {
           ]
           params = [
             'installers-pipeline-name': String.format("installers-%s/smoke-%s", ctx.branchSanitized, ctx.branchSanitized),
-            'plugins-pipeline-name'   : String.format("plugins-%s/installers-%s/smoke-%s", ctx.branchSanitized, ctx.branchSanitized, ctx.branchSanitized),
             'smoke-pipeline-name'     : String.format("smoke-%s", ctx.branchSanitized),
           ]
         }
