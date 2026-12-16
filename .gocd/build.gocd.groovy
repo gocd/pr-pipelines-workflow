@@ -134,6 +134,14 @@ GoCD.script {
             git('ruby-functional-tests') {
               url = 'https://git.gocd.io/git/gocd/ruby-functional-tests'
               shallowClone = true
+              destination = 'ruby-functional-tests'
+              blacklist = ['**/*']
+            }
+
+            git('go-plugins') {
+              url = 'https://git.gocd.io/git/gocd/go-plugins'
+              shallowClone = true
+              destination = 'go-plugins'
               blacklist = ['**/*']
             }
 
@@ -181,6 +189,7 @@ GoCD.script {
           params = [
             'installers-pipeline-name': String.format("installers-%s/smoke-%s", ctx.branchSanitized, ctx.branchSanitized),
             'plugins-pipeline-name'   : String.format("plugins-%s/installers-%s/smoke-%s", ctx.branchSanitized, ctx.branchSanitized, ctx.branchSanitized),
+            'smoke-pipeline-name'     : String.format("smoke-%s", ctx.branchSanitized),
           ]
         }
 
