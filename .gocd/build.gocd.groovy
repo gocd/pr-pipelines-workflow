@@ -33,9 +33,8 @@ GoCD.script {
 
   Closure<Boolean> automaticTrigger = { BranchContext ctx ->
     def users = parse('automatic.trigger.authors', []) as List<String>
-    def labels = parse('automatic.trigger.labels', []) as List<String>
-    return users.contains(ctx.author) ||
-      ctx.labels.any { item -> labels.contains(item) }
+    return !ctx.labels.contains('pr:skip-ci') &&
+      (users.contains(ctx.author) || ctx.labels.contains('pr:sanity-ok'))
   }
 
   Closure<Boolean> includeWindows = { lookup("include.windows.pipelines").equalsIgnoreCase("true") }
