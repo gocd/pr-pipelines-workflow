@@ -37,7 +37,7 @@ GoCD.script {
       (users.contains(ctx.author) || ctx.labels.contains('pr:sanity-ok'))
   }
 
-  Closure<Boolean> includeWindows = { lookup("include.windows.pipelines").equalsIgnoreCase("true") }
+  Closure<Boolean> includeWindows = { BranchContext ctx -> ctx.labels.contains('platform:windows') }
 
   Closure<String> groupName = { BranchContext ctx -> sanitizeName("gocd-${ctx.branch}-${ctx.title}") }
 
@@ -65,7 +65,7 @@ GoCD.script {
           }
         }
 
-        if (includeWindows()) {
+        if (includeWindows(ctx)) {
           pipeline("build-windows-${ctx.branchSanitized}") {
             group = groupName(ctx)
             template = 'build-gradle-windows'
@@ -118,7 +118,7 @@ GoCD.script {
               blacklist = ['**/*']
             }
 
-            if (includeWindows()) {
+            if (includeWindows(ctx)) {
               dependency('windows') {
                 pipeline = "build-windows-${ctx.branchSanitized}"
                 stage = 'build-server'
