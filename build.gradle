@@ -8,8 +8,8 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'org.apache.groovy:groovy-json:6.0.0'
-    implementation 'cd.go.groovydsl:dsl:3.1.3-969'
+    compileOnly 'org.apache.groovy:groovy-json:6.0.2'
+    implementation 'cd.go.groovydsl:dsl:3.1.3-971'
 }
 
 sourceSets {
